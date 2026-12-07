@@ -1,0 +1,192 @@
+ZADANIA 121–130 – PHP + MySQL
+Kontynuacja zadań 1–120. Zachowaj kopię działającego programu z zadania 120.
+Nadal korzystamy z bazy szkola i tabeli uczniowie (id, imie, nazwisko, wiek).
+W zadaniach 121–126 ćwicz funkcje w osobnej kopii index.php. W zadaniach 127–130 wykorzystaj aplikację z zadania 120. Nie twórz nowej bazy ani tabeli.
+
+============================================================
+
+ZADANIE 121 – PIERWSZA WŁASNA FUNKCJA
+
+1. Utwórz funkcję:
+   function powitanie() {
+       echo "Witaj w aplikacji szkolnej";
+   }
+2. Uruchom stronę. Sprawdź, czy samo zdefiniowanie funkcji wyświetla tekst.
+3. Pod definicją dopisz:
+   powitanie();
+4. Wywołaj funkcję drugi raz, oddzielając komunikaty znacznikiem <br>.
+5. Zmień tekst wewnątrz funkcji i sprawdź oba komunikaty.
+
+NOWY ELEMENT:
+function definiuje fragment kodu, który można wielokrotnie uruchamiać.
+Definicja funkcji nie jest tym samym co jej wywołanie.
+
+============================================================
+
+ZADANIE 122 – FUNKCJA Z PARAMETRAMI
+
+1. Utwórz funkcję:
+   function przedstaw($imie, $wiek) {
+       echo htmlspecialchars($imie, ENT_QUOTES, "UTF-8") . " ma " . (int)$wiek . " lat";
+   }
+2. Wywołaj ją:
+   przedstaw("Adam", 18);
+3. Wywołaj ją dla Anny w wieku 17 lat.
+4. Utwórz formularz POST z polami imie i wiek.
+5. Po wysłaniu formularza pobierz wartości, sprawdź poprawność wieku przez FILTER_VALIDATE_INT i wywołaj funkcję dla poprawnych danych.
+
+NOWY ELEMENT:
+Parametry $imie i $wiek pozwalają przekazać funkcji różne dane.
+Argumenty przekazujemy w kolejności odpowiadającej parametrom.
+
+============================================================
+
+ZADANIE 123 – ZWRACANIE WYNIKU PRZEZ RETURN
+
+1. Utwórz funkcję:
+   function dodaj($a, $b) {
+       return $a + $b;
+   }
+2. Zapisz wynik wywołania:
+   $wynik = dodaj(5, 3);
+3. Wyświetl zmienną $wynik przez echo.
+4. Wywołaj funkcję dla liczb 10 i 20.
+5. Utwórz formularz POST z dwoma polami liczbowymi. Sprawdź, czy obie wartości są liczbami całkowitymi, i wykorzystaj funkcję do obliczenia sumy.
+6. Jeżeli suma wynosi 10, wyświetl dodatkowy komunikat.
+
+NOWY ELEMENT:
+return kończy działanie funkcji i zwraca wartość do miejsca wywołania.
+echo wyświetla tekst, ale nie zwraca wyniku obliczenia do zmiennej.
+
+============================================================
+
+ZADANIE 124 – FUNKCJA SPRAWDZAJĄCA WIEK
+
+1. Utwórz funkcję poprawnyWiek($wiek).
+2. Wewnątrz funkcji sprawdź wartość:
+   $liczba = filter_var($wiek, FILTER_VALIDATE_INT);
+3. Jeśli $liczba === false, zwróć false.
+4. Jeśli liczba jest mniejsza niż 14 lub większa niż 100, również zwróć false.
+5. W pozostałych przypadkach zwróć true.
+6. Utwórz formularz POST z polem wiek.
+7. Po wysłaniu wykorzystaj warunek:
+   if (poprawnyWiek($_POST["wiek"]))
+8. Wyświetl odpowiedni komunikat o poprawności wieku.
+9. Przetestuj: 13, 14, 18, 100, 101, abc, 18.5 i puste pole.
+
+NOWY ELEMENT:
+Funkcja może zwracać wartość logiczną true lub false. Możemy użyć jej bezpośrednio w instrukcji if.
+
+============================================================
+
+ZADANIE 125 – FUNKCJA SPRAWDZAJĄCA TEKST
+
+1. Utwórz funkcję poprawnyTekst($tekst).
+2. Wewnątrz usuń zbędne spacje przez trim().
+3. Sprawdź, czy tekst nie jest pusty i ma maksymalnie 50 znaków (mb_strlen() z UTF-8).
+4. Zwróć true dla poprawnego tekstu, a false dla niepoprawnego.
+5. Utwórz formularz POST z polami imie i nazwisko.
+6. Wywołaj tę samą funkcję osobno dla imienia i nazwiska.
+7. Jeśli oba pola są poprawne, wyświetl: Dane poprawne. W przeciwnym przypadku pokaż komunikat błędu.
+8. Przetestuj puste pola, same spacje, polskie litery i tekst dłuższy niż 50 znaków.
+
+CO ĆWICZYMY?
+Jedna funkcja zastępuje dwa powtarzające się fragmenty walidacji. trim() wewnątrz funkcji nie zmienia automatycznie zmiennej przekazanej z zewnątrz. Przed zapisem do bazy nadal usuń spacje z danych.
+
+============================================================
+
+ZADANIE 126 – FUNKCJA BEZPIECZNEGO WYŚWIETLANIA TEKSTU
+
+1. Utwórz funkcję:
+   function bezpiecznyTekst($tekst) {
+       return htmlspecialchars($tekst, ENT_QUOTES, "UTF-8");
+   }
+2. Utwórz formularz POST z polem imie.
+3. Po wysłaniu wyświetl wartość przez:
+   echo bezpiecznyTekst($imie);
+4. Zachowaj wartość w atrybucie value pola formularza, korzystając z tej samej funkcji.
+5. Przetestuj tekst <b>Anna</b>, znak & i cudzysłów.
+
+PRZYPOMNIENIE:
+Funkcja zabezpiecza tekst podczas umieszczania go w HTML. Nie zastępuje walidacji ani zapytań przygotowanych SQL. Nie zapisuj do bazy tekstu przekształconego przez htmlspecialchars().
+
+============================================================
+
+ZADANIE 127 – FUNKCJA POŁĄCZENIA Z BAZĄ
+
+1. Wróć do kopii aplikacji z zadania 120.
+2. Utwórz funkcję polaczZBaza() bez parametrów.
+3. Przenieś do niej dotychczasowe połączenie:
+   $polaczenie = mysqli_connect("localhost", "root", "", "szkola");
+4. Zachowaj dotychczasową obsługę błędu połączenia. Ustaw kodowanie połączenia na utf8mb4 przez mysqli_set_charset() i obsłuż ewentualny błąd.
+5. Po udanym połączeniu zwróć uchwyt:
+   return $polaczenie;
+6. W głównej części programu zastąp dotychczasowe połączenie przez:
+   $polaczenie = polaczZBaza();
+7. Sprawdź działanie listy uczniów i wyszukiwania. Zamykaj połączenie jak wcześniej.
+
+NOWY ELEMENT:
+Funkcja może zwrócić także obiekt połączenia z bazą. Zmienna wewnątrz funkcji jest lokalna; return pozwala przekazać jej wartość do głównego programu.
+
+============================================================
+
+ZADANIE 128 – FUNKCJE W OSOBNYM PLIKU
+
+1. W katalogu aplikacji utwórz plik funkcje.php.
+2. Rozpocznij go znacznikiem <?php. Nie dodawaj końcowego ?> ani kodu HTML.
+3. Umieść w nim definicje funkcji poprawnyWiek(), poprawnyTekst() i bezpiecznyTekst() z poprzednich zadań.
+4. W index.php, przed pierwszym użyciem tych funkcji, dodaj:
+   require __DIR__ . "/funkcje.php";
+5. Wykorzystaj bezpiecznyTekst() przy wyświetlaniu imienia i nazwiska na liście uczniów.
+6. Sprawdź, czy aplikacja nadal działa.
+
+NOWY ELEMENT:
+require wczytuje kod z innego pliku. Jeżeli pliku nie można wczytać, wykonanie programu zostaje przerwane.
+__DIR__ oznacza katalog, w którym znajduje się bieżący plik PHP.
+
+============================================================
+
+ZADANIE 129 – REQUIRE_ONCE I OSOBNY PLIK POŁĄCZENIA
+
+1. Utwórz plik baza.php w katalogu aplikacji.
+2. Przenieś do niego definicję funkcji polaczZBaza() z zadania 127. Usuń jej dotychczasową definicję z index.php.
+3. Na początku index.php umieść:
+   require_once __DIR__ . "/funkcje.php";
+   require_once __DIR__ . "/baza.php";
+4. Po wczytaniu plików wywołaj polaczZBaza() i zapisz wynik w $polaczenie.
+5. W osobnej kopii testowej powtórz linię require_once wczytującą funkcje.php. Sprawdź, czy program nadal działa. Usuń powtórzoną linię.
+6. Sprawdź, czy żaden z plików pomocniczych nie wyświetla tekstu podczas wczytywania.
+
+NOWY ELEMENT:
+require_once wczytuje dany plik tylko raz podczas jednego wykonania skryptu. Chroni między innymi przed ponownym definiowaniem tych samych funkcji.
+Pliki pomocnicze nie powinny wysyłać HTML przed przekierowaniem header().
+
+============================================================
+
+ZADANIE 130 – PODSUMOWANIE: UPORZĄDKOWANIE APLIKACJI
+
+Rozbuduj organizację kodu działającej aplikacji z zadania 120, nie zmieniając jej funkcjonalności.
+
+1. Zachowaj trzy pliki:
+   index.php – obsługa żądań, zapytania SQL i HTML,
+   funkcje.php – walidacja i bezpieczne wyświetlanie,
+   baza.php – funkcja połączenia z bazą.
+2. Wczytaj pliki pomocnicze przez require_once.
+3. W formularzach dodawania i edycji usuń spacje z imienia i nazwiska przez trim().
+4. Zastąp powtarzające się warunki walidacji wywołaniami poprawnyTekst() i poprawnyWiek(). Zachowaj odpowiednie komunikaty błędów oraz wartości formularza.
+5. Nadal osobno sprawdzaj, czy id jest dodatnią liczbą całkowitą.
+6. Zachowaj przygotowane INSERT, UPDATE, DELETE i SELECT z parametrami.
+7. Wykorzystaj bezpiecznyTekst() przy wyświetlaniu danych tekstowych i wartości pól formularzy.
+8. Zachowaj przekierowania po poprawnym dodaniu, edycji i usunięciu oraz potwierdzenie usunięcia.
+9. Zachowaj wyszukiwanie GET po imieniu lub nazwisku, sortowanie i liczbę wyników.
+10. Zamykaj zapytania i połączenie po zakończeniu pracy.
+11. Przetestuj dodawanie poprawnych i błędnych danych, edycję, zapis bez zmian, usuwanie, anulowanie usunięcia i wyszukiwanie bez wyników.
+12. Porównaj działanie programu z kopią zadania 120. Wszystkie wcześniejsze funkcje aplikacji powinny nadal działać.
+
+CO ĆWICZYMY?
+Refaktoryzacja oznacza zmianę organizacji kodu bez zmiany jego oczekiwanego działania. Funkcje ograniczają powtarzanie kodu, a osobne pliki ułatwiają jego utrzymanie.
+
+============================================================
+
+UWAGA:
+Pracujemy na lokalnej bazie ćwiczeniowej. Aplikacja nadal nie jest przeznaczona do publikacji w Internecie bez uwierzytelniania, kontroli uprawnień i ochrony CSRF.
