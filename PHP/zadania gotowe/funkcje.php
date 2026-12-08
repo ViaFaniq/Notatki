@@ -1,34 +1,27 @@
 <?php
+function bezpiecznyTekst($tekst) {
+    return htmlspecialchars($tekst, ENT_QUOTES, "UTF-8");
+}
 
-function poprawnyWiek($wiek): bool
-{
+function poprawnyTekst($tekst) {
+    $tekst = trim($tekst);
+    if ($tekst == "") {
+        return false;
+    } else if (mb_strlen($tekst) > 50) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+function poprawnyWiek($wiek) {
     $liczba = filter_var($wiek, FILTER_VALIDATE_INT);
 
     if ($liczba === false) {
         return false;
-    }
-    if ($liczba < 14 || $liczba > 100) {
+    } else if ($liczba < 14 || $liczba > 100) {
         return false;
+    } else {
+        return true;
     }
-
-    return true;
-}
-
-function poprawnyTekst($tekst): bool
-{
-    $tekst = trim((string)$tekst);
-
-    if ($tekst === "") {
-        return false;
-    }
-    if (mb_strlen($tekst, "UTF-8") > 50) {
-        return false;
-    }
-
-    return true;
-}
-
-function bezpiecznyTekst($tekst): string
-{
-    return htmlspecialchars((string)$tekst, ENT_QUOTES, "UTF-8");
 }
