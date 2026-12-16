@@ -1,0 +1,217 @@
+ZADANIA 131–140 – PHP + MySQL
+Kontynuacja zadań 1–130. Zachowaj kopię działającej aplikacji z zadania 130.
+Nadal korzystamy z bazy szkola i tabeli uczniowie (id, imie, nazwisko, wiek).
+Zadania 131–135 wykonuj w osobnym pliku cwiczenia.php. W zadaniach 136–140 rozbuduj aplikację z zadania 130. Nie twórz nowej bazy ani tabeli.
+
+============================================================
+
+ZADANIE 131 – PIERWSZA TABLICA
+
+1. Utwórz tablicę:
+   $imiona = ["Adam", "Anna", "Piotr"];
+2. Wyświetl pierwszy element:
+   echo $imiona[0];
+3. Wyświetl drugi i trzeci element.
+4. Zmień drugi element na "Maria".
+5. Dodaj kolejne imię:
+   $imiona[] = "Marek";
+6. Wyświetl liczbę elementów za pomocą count($imiona).
+7. Sprawdź, czy po dodaniu imienia liczba elementów się zmieniła.
+
+NOWY ELEMENT:
+Tablica pozwala przechowywać wiele wartości w jednej zmiennej. W tym przykładzie indeksy zaczynają się od 0. Zapis [] dodaje kolejny element.
+
+============================================================
+
+ZADANIE 132 – WYŚWIETLANIE TABLICY PRZEZ FOREACH
+
+1. Wykorzystaj tablicę z zadania 131.
+2. Wyświetl wszystkie imiona za pomocą:
+   foreach ($imiona as $imie) {
+       echo htmlspecialchars($imie, ENT_QUOTES, "UTF-8") . "<br>";
+   }
+3. Dodaj dwa kolejne imiona bez zmieniania pętli.
+4. Wyświetl imiona w postaci listy HTML <ul> i <li>.
+5. Utwórz drugą tablicę zawierającą wiek pięciu osób.
+6. Za pomocą foreach wyświetl tylko wartości większe lub równe 18.
+7. Policz pełnoletnie osoby za pomocą licznika zwiększanego wewnątrz warunku if.
+
+NOWY ELEMENT:
+foreach przechodzi przez kolejne elementy tablicy. Zmienna po as przyjmuje wartość aktualnego elementu.
+
+============================================================
+
+ZADANIE 133 – TABLICA ASOCJACYJNA
+
+1. Utwórz tablicę:
+   $uczen = [
+       "imie" => "Anna",
+       "nazwisko" => "Nowak",
+       "wiek" => 17
+   ];
+2. Wyświetl imię przez echo $uczen["imie"].
+3. Wyświetl nazwisko i wiek.
+4. Zmień wiek na 18.
+5. Za pomocą if sprawdź, czy uczeń jest pełnoletni.
+6. Wyświetl wszystkie klucze i wartości za pomocą:
+   foreach ($uczen as $klucz => $wartosc) {
+       echo htmlspecialchars($klucz, ENT_QUOTES, "UTF-8") . ": " . htmlspecialchars((string)$wartosc, ENT_QUOTES, "UTF-8") . "<br>";
+   }
+
+NOWY ELEMENT:
+Tablica asocjacyjna wykorzystuje nazwane klucze zamiast samych indeksów liczbowych. Taką strukturę znamy już z mysqli_fetch_assoc() oraz $_POST i $_GET.
+
+============================================================
+
+ZADANIE 134 – TABLICA WIELU UCZNIÓW
+
+1. Utwórz tablicę:
+   $uczniowie = [
+       ["imie" => "Adam", "nazwisko" => "Kowalski", "wiek" => 18],
+       ["imie" => "Anna", "nazwisko" => "Nowak", "wiek" => 17],
+       ["imie" => "Piotr", "nazwisko" => "Wisniewski", "wiek" => 19]
+   ];
+2. Wyświetl imię pierwszego ucznia przez $uczniowie[0]["imie"].
+3. Za pomocą foreach ($uczniowie as $uczen) wyświetl imię, nazwisko i wiek każdego ucznia.
+4. Dane tekstowe wyświetlaj przez htmlspecialchars().
+5. Dodaj czwartego ucznia do tablicy.
+6. Wyświetl liczbę uczniów przez count().
+7. Za pomocą foreach i if wyświetl osobną listę uczniów pełnoletnich.
+
+NOWY ELEMENT:
+Elementem tablicy może być inna tablica. W ten sposób możemy przechowywać wiele rekordów o takiej samej strukturze.
+
+============================================================
+
+ZADANIE 135 – PRZEKAZYWANIE TABLICY DO FUNKCJI
+
+1. Wykorzystaj tablicę uczniów z zadania 134.
+2. Utwórz funkcję liczbaPelnoletnich($uczniowie).
+3. Wewnątrz funkcji ustaw licznik na 0.
+4. Za pomocą foreach i if zwiększaj licznik dla każdego ucznia w wieku co najmniej 18 lat.
+5. Zwróć licznik przez return.
+6. Wyświetl wynik wywołania funkcji.
+7. Utwórz drugą funkcję sredniWiek($uczniowie), która obliczy sumę wieku i podzieli ją przez count($uczniowie).
+8. Jeżeli tablica jest pusta, funkcja powinna zwrócić null zamiast wykonywać dzielenie przez zero.
+9. Wyświetl średnią lub komunikat: Brak uczniów.
+10. Przetestuj obie funkcje dla pustej tablicy i tablicy zawierającej kilka osób.
+
+CO ĆWICZYMY?
+Funkcja może otrzymać całą tablicę jako argument. Łączymy foreach, warunki, liczniki i return. Wcześniej podobne obliczenia wykonywaliśmy za pomocą COUNT() i AVG() w SQL.
+
+============================================================
+
+ZADANIE 136 – POBIERANIE REKORDÓW Z BAZY DO TABLICY
+
+1. Wróć do aplikacji z zadania 130.
+2. W miejscu pobierania listy uczniów, przed pętlą odczytującą wynik zapytania, utwórz:
+   $uczniowie = [];
+3. Zamiast wyświetlać rekordy bezpośrednio w pętli while, zapisz je do tablicy:
+   while ($wiersz = mysqli_fetch_assoc($wynik)) {
+       $uczniowie[] = $wiersz;
+   }
+4. Zachowaj dotychczasowe zapytania, wyszukiwanie i sortowanie.
+5. W miejscu wyświetlania listy użyj foreach ($uczniowie as $uczen).
+6. Zachowaj wszystkie kolumny oraz przyciski edycji i usuwania. Dane tekstowe nadal wyświetlaj przez bezpiecznyTekst().
+7. Liczbę wyświetlanych uczniów pobierz przez count($uczniowie).
+8. Sprawdź działanie listy zwykłej i listy po wyszukiwaniu, również bez wyników.
+
+CO ĆWICZYMY?
+Oddzielamy pobieranie danych od ich wyświetlania. Tablica zawiera rekordy otrzymane z aktualnego zapytania, a niekoniecznie wszystkie rekordy w bazie.
+
+============================================================
+
+ZADANIE 137 – TABLICA KOMUNIKATÓW BŁĘDÓW
+
+1. Wykorzystaj formularz dodawania ucznia z zadania 136.
+2. Przed obsługą formularza utwórz pustą tablicę:
+   $bledy = [];
+3. Po pobraniu danych i usunięciu zbędnych spacji sprawdź imię przez poprawnyTekst().
+4. Jeżeli imię jest niepoprawne, dodaj komunikat:
+   $bledy[] = "Podaj poprawne imię (maksymalnie 50 znaków).";
+5. W osobnych instrukcjach if sprawdź nazwisko i wiek, dodając odpowiednie komunikaty do tej samej tablicy.
+6. Wykonaj dotychczasowy przygotowany INSERT tylko wtedy, gdy count($bledy) === 0. Zachowaj obsługę błędów SQL i przekierowanie po sukcesie.
+7. Nad formularzem wyświetl wszystkie komunikaty z tablicy przez foreach i bezpiecznyTekst().
+8. Zachowaj wpisane wartości formularza.
+9. Wyślij formularz z trzema niepoprawnymi polami. Sprawdź, czy widoczne są wszystkie trzy komunikaty i czy nie dodano rekordu.
+
+NOWY ELEMENT:
+Tablica pozwala zgromadzić wiele komunikatów. Osobne instrukcje if umożliwiają wykrycie kilku błędów podczas jednego sprawdzenia formularza.
+
+============================================================
+
+ZADANIE 138 – FUNKCJA WALIDACJI ZWRACAJĄCA TABLICĘ
+
+1. W pliku funkcje.php utwórz funkcję:
+   function sprawdzDaneUcznia($imie, $nazwisko, $wiek) {
+       $bledy = [];
+       // Tutaj umieść warunki walidacji.
+       return $bledy;
+   }
+2. Przenieś do niej sprawdzanie imienia, nazwiska i wieku z zadania 137. Wykorzystaj poprawnyTekst() oraz poprawnyWiek().
+3. W obsłudze dodawania ucznia, po usunięciu spacji z imienia i nazwiska, użyj:
+   $bledy = sprawdzDaneUcznia($imie, $nazwisko, $wiek);
+4. Wykorzystaj tę samą funkcję przy edycji ucznia. Id sprawdzaj nadal osobno; ewentualny błąd id dopisz do tablicy błędów.
+5. INSERT i UPDATE wykonuj wyłącznie wtedy, gdy tablica błędów jest pusta.
+6. Zachowaj przygotowane zapytania SQL, wartości formularzy, komunikaty i przekierowania.
+7. Przetestuj oba formularze z poprawnymi i niepoprawnymi danymi.
+
+NOWY ELEMENT:
+Funkcja może zwracać całą tablicę. Jedna funkcja walidacji może obsługiwać kilka formularzy bez powtarzania tych samych warunków.
+
+============================================================
+
+ZADANIE 139 – GENEROWANIE OPCJI SORTOWANIA Z TABLICY
+
+1. Utwórz tablicę dozwolonych opcji sortowania:
+   $sortowania = [
+       "nazwisko_asc" => "nazwisko ASC",
+       "nazwisko_desc" => "nazwisko DESC",
+       "wiek_asc" => "wiek ASC",
+       "wiek_desc" => "wiek DESC"
+   ];
+2. Utwórz drugą tablicę z tymi samymi kluczami i czytelnymi opisami, np. "Nazwisko od A do Z".
+3. W formularzu wyszukiwania GET dodaj lub zastąp pole sortowania elementem <select name="sort">.
+4. Wygeneruj elementy <option> za pomocą foreach, wykorzystując klucze jako value i opisy jako tekst. Zabezpiecz wyświetlane wartości przez bezpiecznyTekst().
+5. Pobierz wybraną opcję:
+   $sort = $_GET["sort"] ?? "nazwisko_asc";
+6. Sprawdź, czy opcja jest tekstem i znajduje się w tablicy:
+   if (!is_string($sort) || !isset($sortowania[$sort])) {
+       $sort = "nazwisko_asc";
+   }
+7. Pobierz dozwolony fragment SQL:
+   $kolejnosc = $sortowania[$sort];
+8. Wykorzystaj go w części ORDER BY dotychczasowego zapytania pobierającego listę. Zachowaj parametry przygotowanego zapytania wyszukującego.
+9. Zachowaj wybraną opcję w formularzu za pomocą atrybutu selected.
+10. Przetestuj cztery opcje oraz nieznaną wartość parametru sort w adresie strony.
+
+NOWY ELEMENT:
+Tablica może pełnić funkcję listy dozwolonych wartości. Do ORDER BY trafia wyłącznie fragment SQL zapisany przez programistę, nigdy bezpośrednio tekst z adresu strony. Parametry ? służą do przekazywania wartości, a nie nazw kolumn lub kierunku sortowania.
+
+============================================================
+
+ZADANIE 140 – PODSUMOWANIE: STATYSTYKI AKTUALNEJ LISTY UCZNIÓW
+
+1. Wykorzystaj aplikację z zadania 139.
+2. Przenieś funkcje liczbaPelnoletnich() i sredniWiek() z zadania 135 do pliku funkcje.php.
+3. Nad listą uczniów wyświetl:
+   Liczba wyświetlanych uczniów: ...
+   Liczba pełnoletnich: ...
+   Liczba niepełnoletnich: ...
+   Średni wiek: ...
+4. Wszystkie wartości oblicz na podstawie tablicy $uczniowie zawierającej wyniki aktualnego zapytania. Nie wykonuj dodatkowych zapytań SQL do obliczenia tych statystyk.
+5. Liczbę niepełnoletnich oblicz jako różnicę liczby wszystkich wyświetlanych uczniów i liczby pełnoletnich.
+6. Średnią wyświetl z dokładnością do dwóch miejsc po przecinku przez number_format($srednia, 2, ",", " "), jeśli wynik nie jest null.
+7. Przy pustej liście wyświetl liczby równe 0 oraz informację: Średni wiek: brak danych.
+8. Sprawdź, czy statystyki zmieniają się po wyszukiwaniu, dodaniu, edycji i usunięciu ucznia.
+9. Sprawdź, czy zmiana samej kolejności sortowania nie zmienia statystyk dla tego samego zestawu rekordów.
+10. Przetestuj wyświetlanie wielu błędów formularza jednocześnie, zapis bez zmian i anulowanie usunięcia.
+11. Zachowaj podział na index.php, funkcje.php i baza.php, przygotowane zapytania, bezpieczne wyświetlanie i zamykanie połączenia.
+
+CO ĆWICZYMY?
+Łączymy tablice, foreach, funkcje, formularze i bazę danych w jednej aplikacji. Tablica rekordów pozwala wykorzystać te same dane do wyświetlenia listy i obliczenia statystyk. Statystyki dotyczą aktualnych wyników wyszukiwania, a nie zawsze całej bazy.
+
+============================================================
+
+UWAGA:
+Pracujemy na lokalnej bazie ćwiczeniowej. Aplikacja nadal nie jest przeznaczona do publikacji w Internecie bez uwierzytelniania, kontroli uprawnień i ochrony CSRF.
