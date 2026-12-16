@@ -41,3 +41,25 @@ function sprawdzDaneUcznia($imie, $nazwisko, $wiek) {
 
     return $bledy;
 }
+
+function liczbaPelnoletnich($uczniowie) {
+    $licznik = 0;
+    foreach ($uczniowie as $uczen) {
+        if ((int)$uczen['wiek'] >= 18) {
+            $licznik++;
+        }
+    }
+    return $licznik;
+}
+
+function sredniWiek($uczniowie) {
+    $suma = 0;
+    $licznik = count($uczniowie);
+    if ($licznik === 0) {
+        return null;
+    }
+    foreach ($uczniowie as $uczen) {
+        $suma += (int)$uczen['wiek'];
+    }
+    return $suma / $licznik;
+}
