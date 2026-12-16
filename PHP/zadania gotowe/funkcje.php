@@ -25,3 +25,19 @@ function poprawnyWiek($wiek) {
         return true;
     }
 }
+
+function sprawdzDaneUcznia($imie, $nazwisko, $wiek) {
+    $bledy = [];
+
+    if (!poprawnyTekst($imie)) {
+        $bledy[] = "Podaj poprawne imię (maksymalnie 50 znaków).";
+    }
+    if (!poprawnyTekst($nazwisko)) {
+        $bledy[] = "Podaj poprawne nazwisko (maksymalnie 50 znaków).";
+    }
+    if (!poprawnyWiek($wiek)) {
+        $bledy[] = "Podaj poprawny wiek (liczba całkowita od 14 do 100).";
+    }
+
+    return $bledy;
+}
