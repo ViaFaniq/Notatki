@@ -21,8 +21,12 @@ function walidujDaneUcznia(string $imie, string $nazwisko, string $wiek): string
     return "";
 }
 
+$bledy = [];
 $blad = "";
 $uczenDoEdycji = null;
+$imieDodaj = "";
+$nazwiskoDodaj = "";
+$wiekDodaj = "";
 $szukaj = trim($_GET["szukaj"] ?? "");
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
@@ -32,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $id = filter_var($_POST["id"] ?? "", FILTER_VALIDATE_INT);
 
         if ($id === false || $id <= 0) {
-            header("Location: zadanie136.php?status=brak");
+            header("Location: zadanie137.php?status=brak");
             exit;
         }
 
@@ -42,7 +46,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $usunieto = mysqli_stmt_affected_rows($stmt);
         mysqli_stmt_close($stmt);
 
-        header("Location: zadanie136.php?status=" . ($usunieto > 0 ? "usunieto" : "brak"));
+        header("Location: zadanie137.php?status=" . ($usunieto > 0 ? "usunieto" : "brak"));
         exit;
     }
 
@@ -53,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $wiek = trim($_POST["wiekEdytuj"] ?? "");
 
         if ($id === false || $id <= 0) {
-            header("Location: zadanie136.php?status=brak");
+            header("Location: zadanie137.php?status=brak");
             exit;
         }
 
@@ -66,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         mysqli_stmt_close($stmtSprawdz);
 
         if (!$istnieje) {
-            header("Location: zadanie136.php?status=brak");
+            header("Location: zadanie137.php?status=brak");
             exit;
         }
 
@@ -83,7 +87,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $zmieniono = mysqli_stmt_affected_rows($stmt);
             mysqli_stmt_close($stmt);
 
-            header("Location: zadanie136.php?status=" . ($zmieniono > 0 ? "zapisano" : "brak_zmian"));
+            header("Location: zadanie137.php?status=" . ($zmieniono > 0 ? "zapisano" : "brak_zmian"));
             exit;
         }
 
@@ -97,10 +101,21 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $imie = trim($_POST["imie"] ?? "");
         $nazwisko = trim($_POST["nazwisko"] ?? "");
         $wiek = trim($_POST["wiek"] ?? "");
+        $imieDodaj = $imie;
+        $nazwiskoDodaj = $nazwisko;
+        $wiekDodaj = $wiek;
 
-        $blad = walidujDaneUcznia($imie, $nazwisko, $wiek);
+        if (!poprawnyTekst($imie)) {
+            $bledy[] = "Podaj poprawne imię (maksymalnie 50 znaków).";
+        }
+        if (!poprawnyTekst($nazwisko)) {
+            $bledy[] = "Podaj poprawne nazwisko (maksymalnie 50 znaków).";
+        }
+        if (!poprawnyWiek($wiek)) {
+            $bledy[] = "Podaj poprawny wiek (liczba całkowita od 14 do 100).";
+        }
 
-        if ($blad === "") {
+        if (count($bledy) === 0) {
             $wiekInt = (int)$wiek;
             $stmt = mysqli_prepare(
                 $polaczenie,
@@ -110,7 +125,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
 
-            header("Location: zadanie136.php?status=dodano");
+            header("Location: zadanie137.php?status=dodano");
             exit;
         }
     }
@@ -183,6 +198,13 @@ mysqli_close($polaczenie);
     if ($blad !== "") {
         echo bezpiecznyTekst($blad) . "<br>";
     }
+    if (!empty($bledy)) {
+        echo "<ul>";
+        foreach ($bledy as $komunikatBledu) {
+            echo "<li>" . bezpiecznyTekst($komunikatBledu) . "</li>";
+        }
+        echo "</ul>";
+    }
     ?>
 
     <form method="get">
@@ -194,10 +216,10 @@ mysqli_close($polaczenie);
     
     <br>
 
-    <form method="post" action="zadanie136.php">
-        <input type="text" name="imie" placeholder="Imię" required>
-        <input type="text" name="nazwisko" placeholder="Nazwisko" required>
-        <input type="number" name="wiek" placeholder="Wiek" required>
+    <form method="post" action="zadanie137.php">
+        <input type="text" name="imie" placeholder="Imię" value="<?= bezpiecznyTekst($imieDodaj) ?>" required>
+        <input type="text" name="nazwisko" placeholder="Nazwisko" value="<?= bezpiecznyTekst($nazwiskoDodaj) ?>" required>
+        <input type="number" name="wiek" placeholder="Wiek" value="<?= bezpiecznyTekst($wiekDodaj) ?>" required>
         <button>Dodaj ucznia</button>
     </form>
 
@@ -213,9 +235,9 @@ mysqli_close($polaczenie);
                 <?= bezpiecznyTekst($uczen["nazwisko"]) ?>
                 <?= (int)$uczen["wiek"] ?>
 
-                <a href="zadanie136.php?edytuj=<?= (int)$uczen["id"] ?>">Edytuj</a>
+                <a href="zadanie137.php?edytuj=<?= (int)$uczen["id"] ?>">Edytuj</a>
 
-                <form method="post" action="zadanie136.php">
+                <form method="post" action="zadanie137.php">
                     <input type="hidden" name="akcja" value="usun">
                     <input type="hidden" name="id" value="<?= (int)$uczen["id"] ?>">
                     <button type="submit" onclick="return confirm('Czy na pewno usunąć ucznia?')">Usuń</button>
@@ -225,7 +247,7 @@ mysqli_close($polaczenie);
     <?php endif; ?>
 
     <?php if ($uczenDoEdycji !== null): ?>
-        <form method="post" action="zadanie136.php">
+        <form method="post" action="zadanie137.php">
             <input type="hidden" name="akcja" value="zapisz">
             <input type="hidden" name="idEdytuj" value="<?= (int)$uczenDoEdycji["id"] ?>">
             <input
