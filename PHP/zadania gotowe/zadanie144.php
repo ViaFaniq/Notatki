@@ -35,10 +35,10 @@ $szukaj = trim($_GET["szukaj"] ?? ""); // Fraza wyszukiwania przekazana metodą 
 
 // Dozwolone opcje sortowania (whitelist), aby nie wstawiać do SQL dowolnego tekstu.
 $sortowania = [
-    "nazwisko_asc" => "nazwisko ASC",
-    "nazwisko_desc" => "nazwisko DESC",
-    "wiek_asc" => "wiek ASC",
-    "wiek_desc" => "wiek DESC"
+    "nazwisko_asc" => "u.nazwisko ASC",
+    "nazwisko_desc" => "u.nazwisko DESC",
+    "wiek_asc" => "u.wiek ASC",
+    "wiek_desc" => "u.wiek DESC"
 ];
 
 // Etykiety opcji sortowania wyświetlane użytkownikowi w <select>.
@@ -181,15 +181,21 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["edytuj"])) {
     }
 }
 
+// Pobranie listy uczniów (LEFT JOIN z klasami), z wyszukiwaniem lub bez.
 if ($szukaj !== "") {
     $fraza = "%" . $szukaj . "%";
-    $sql = "SELECT u.id, u.imie, u.nazwisko, u.wiek FROM uczniowie
-            WHERE imie LIKE ? OR nazwisko LIKE ?
+    $sql = "SELECT u.id, u.imie, u.nazwisko, u.wiek, k.nazwa AS klasa
+            FROM uczniowie AS u
+            LEFT JOIN klasy AS k ON u.klasa_id = k.id
+            WHERE u.imie LIKE ? OR u.nazwisko LIKE ?
             ORDER BY $kolejnosc";
     $stmt = mysqli_prepare($polaczenie, $sql);
     mysqli_stmt_bind_param($stmt, "ss", $fraza, $fraza);
 } else {
-    $sql = "SELECT u.id, u.imie, u.nazwisko, u.wiek FROM uczniowie ORDER BY $kolejnosc";
+    $sql = "SELECT u.id, u.imie, u.nazwisko, u.wiek, k.nazwa AS klasa
+            FROM uczniowie AS u
+            LEFT JOIN klasy AS k ON u.klasa_id = k.id
+            ORDER BY $kolejnosc";
     $stmt = mysqli_prepare($polaczenie, $sql);
 }
 
@@ -286,22 +292,33 @@ mysqli_close($polaczenie);
         <!-- Lista uczniów pobrana z bazy -->
         <p>Znaleziono uczniów: <?= (int)$liczbaWynikow ?></p>
 
-        <?php foreach ($uczniowie as $uczen): ?>
-            <div>
-                <?= (int)$uczen["id"] ?>
-                <?= bezpiecznyTekst($uczen["imie"]) ?>
-                <?= bezpiecznyTekst($uczen["nazwisko"]) ?>
-                <?= (int)$uczen["wiek"] ?>
-
-                <a href="zadanie140.php?edytuj=<?= (int)$uczen["id"] ?>">Edytuj</a>
-
-                <form method="post" action="zadanie140.php">
-                    <input type="hidden" name="akcja" value="usun">
-                    <input type="hidden" name="id" value="<?= (int)$uczen["id"] ?>">
-                    <button type="submit" onclick="return confirm('Czy na pewno usunąć ucznia?')">Usuń</button>
-                </form>
-            </div>
-        <?php endforeach; ?>
+        <table border="1" cellpadding="5">
+            <tr>
+                <th>ID</th>
+                <th>Imię</th>
+                <th>Nazwisko</th>
+                <th>Wiek</th>
+                <th>Klasa</th>
+                <th>Akcje</th>
+            </tr>
+            <?php foreach ($uczniowie as $uczen): ?>
+                <tr>
+                    <td><?= (int)$uczen["id"] ?></td>
+                    <td><?= bezpiecznyTekst($uczen["imie"]) ?></td>
+                    <td><?= bezpiecznyTekst($uczen["nazwisko"]) ?></td>
+                    <td><?= (int)$uczen["wiek"] ?></td>
+                    <td><?= bezpiecznyTekst($uczen["klasa"] ?? "Brak klasy") ?></td>
+                    <td>
+                        <a href="zadanie140.php?edytuj=<?= (int)$uczen["id"] ?>">Edytuj</a>
+                        <form method="post" action="zadanie140.php" style="display:inline;">
+                            <input type="hidden" name="akcja" value="usun">
+                            <input type="hidden" name="id" value="<?= (int)$uczen["id"] ?>">
+                            <button type="submit" onclick="return confirm('Czy na pewno usunąć ucznia?')">Usuń</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
     <?php endif; ?>
 
     <?php if ($uczenDoEdycji !== null): ?>
