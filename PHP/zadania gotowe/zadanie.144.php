@@ -1,9 +1,12 @@
 <?php
+// Dołączenie plików pomocniczych: połączenie z bazą i funkcje walidacji/pomocnicze.
 require_once __DIR__ . "/baza.php";
 require_once __DIR__ ."/funkcje.php";
 
+// Nawiązanie połączenia z bazą danych (MySQLi).
 $polaczenie = polaczZBaza();
 
+// Lokalna funkcja walidująca dane ucznia; zwraca komunikat błędu lub pusty string.
 function walidujDaneUcznia(string $imie, string $nazwisko, string $wiek): string
 {
     if ($imie === "" || $nazwisko === "") {
@@ -21,14 +24,16 @@ function walidujDaneUcznia(string $imie, string $nazwisko, string $wiek): string
     return "";
 }
 
+// Zmienne stanu aplikacji: błędy walidacji, komunikat, dane edycji i pola formularza.
 $bledy = [];
 $blad = "";
 $uczenDoEdycji = null;
 $imieDodaj = "";
 $nazwiskoDodaj = "";
 $wiekDodaj = "";
-$szukaj = trim($_GET["szukaj"] ?? "");
+$szukaj = trim($_GET["szukaj"] ?? ""); // Fraza wyszukiwania przekazana metodą GET.
 
+// Dozwolone opcje sortowania (whitelist), aby nie wstawiać do SQL dowolnego tekstu.
 $sortowania = [
     "nazwisko_asc" => "nazwisko ASC",
     "nazwisko_desc" => "nazwisko DESC",
@@ -36,6 +41,7 @@ $sortowania = [
     "wiek_desc" => "wiek DESC"
 ];
 
+// Etykiety opcji sortowania wyświetlane użytkownikowi w <select>.
 $opisySortowania = [
     "nazwisko_asc" => "Nazwisko od A do Z",
     "nazwisko_desc" => "Nazwisko od Z do A",
@@ -43,15 +49,18 @@ $opisySortowania = [
     "wiek_desc" => "Wiek malejąco"
 ];
 
+// Odczyt i walidacja wybranej opcji sortowania; nieznana wartość => domyślna.
 $sort = $_GET["sort"] ?? "nazwisko_asc";
 if (!is_string($sort) || !isset($sortowania[$sort])) {
     $sort = "nazwisko_asc";
 }
-$kolejnosc = $sortowania[$sort];
+$kolejnosc = $sortowania[$sort]; // Bezpieczny fragment ORDER BY.
 
+// Obsługa formularzy wysłanych metodą POST (usuń / zapisz edycję / dodaj).
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $akcja = $_POST["akcja"] ?? "";
 
+    // --- USUWANIE UCZNIA ---
     if ($akcja === "usun") {
         $id = filter_var($_POST["id"] ?? "", FILTER_VALIDATE_INT);
 
@@ -60,28 +69,33 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit;
         }
 
+        // Przygotowane zapytanie DELETE (z parametrem) chroni przed SQL injection.
         $stmt = mysqli_prepare($polaczenie, "DELETE FROM uczniowie WHERE id = ?");
         mysqli_stmt_bind_param($stmt, "i", $id);
         mysqli_stmt_execute($stmt);
-        $usunieto = mysqli_stmt_affected_rows($stmt);
+        $usunieto = mysqli_stmt_affected_rows($stmt); // Ile rekordów faktycznie usunięto.
         mysqli_stmt_close($stmt);
 
         header("Location: zadanie140.php?status=" . ($usunieto > 0 ? "usunieto" : "brak"));
         exit;
     }
 
+    // --- ZAPIS EDYCJI UCZNIA ---
     if ($akcja === "zapisz") {
         $id = filter_var($_POST["idEdytuj"] ?? "", FILTER_VALIDATE_INT);
         $imie = trim($_POST["imieEdytuj"] ?? "");
         $nazwisko = trim($_POST["nazwiskoEdytuj"] ?? "");
         $wiek = trim($_POST["wiekEdytuj"] ?? "");
 
+        // Walidacja pól edycji; osobno sprawdzamy poprawność ID.
         $bledy = sprawdzDaneUcznia($imie, $nazwisko, $wiek);
         if ($id === false || $id <= 0) {
             $bledy[] = "Niepoprawny identyfikator ucznia.";
         }
 
+        // Gdy brak błędów walidacji, wykonujemy aktualizację w bazie.
         if (count($bledy) === 0) {
+            // Sprawdzenie czy rekord o podanym ID istnieje.
             $stmtSprawdz = mysqli_prepare($polaczenie, "SELECT id FROM uczniowie WHERE id = ?");
             mysqli_stmt_bind_param($stmtSprawdz, "i", $id);
             mysqli_stmt_execute($stmtSprawdz);
@@ -95,6 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 exit;
             }
 
+            // Przygotowane zapytanie UPDATE zapisuje zmiany.
             $wiekInt = (int)$wiek;
             $stmt = mysqli_prepare(
                 $polaczenie,
@@ -102,13 +117,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             );
             mysqli_stmt_bind_param($stmt, "ssii", $imie, $nazwisko, $wiekInt, $id);
             mysqli_stmt_execute($stmt);
-            $zmieniono = mysqli_stmt_affected_rows($stmt);
+            $zmieniono = mysqli_stmt_affected_rows($stmt); // Czy dane faktycznie się zmieniły.
             mysqli_stmt_close($stmt);
 
+            // Przekierowanie po POST (pattern PRG), żeby nie dublować zapisu po odświeżeniu.
             header("Location: zadanie140.php?status=" . ($zmieniono > 0 ? "zapisano" : "brak_zmian"));
             exit;
         }
 
+        // Przy błędach walidacji zostawiamy dane w formularzu edycji.
         $uczenDoEdycji = [
             "id" => ($id !== false && $id > 0) ? $id : 0,
             "imie" => $imie,
@@ -116,15 +133,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "wiek" => $wiek,
         ];
     } else {
+        // --- DODAWANIE NOWEGO UCZNIA ---
         $imie = trim($_POST["imie"] ?? "");
         $nazwisko = trim($_POST["nazwisko"] ?? "");
         $wiek = trim($_POST["wiek"] ?? "");
+        // Zapisujemy wpisane wartości, aby formularz mógł je pokazać po błędzie.
         $imieDodaj = $imie;
         $nazwiskoDodaj = $nazwisko;
         $wiekDodaj = $wiek;
 
+        // Walidacja danych nowego ucznia.
         $bledy = sprawdzDaneUcznia($imie, $nazwisko, $wiek);
 
+        // Dodajemy do bazy tylko poprawne dane.
         if (count($bledy) === 0) {
             $wiekInt = (int)$wiek;
             $stmt = mysqli_prepare(
@@ -135,6 +156,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             mysqli_stmt_execute($stmt);
             mysqli_stmt_close($stmt);
 
+            // Przekierowanie po udanym dodaniu.
             header("Location: zadanie140.php?status=dodano");
             exit;
         }
@@ -144,6 +166,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 if ($_SERVER["REQUEST_METHOD"] !== "POST" && isset($_GET["edytuj"])) {
     $idEdycji = filter_var($_GET["edytuj"], FILTER_VALIDATE_INT);
 
+    // Dla poprawnego ID pobieramy dane ucznia i wypełniamy formularz edycji.
     if ($idEdycji !== false && $idEdycji > 0) {
         $stmt = mysqli_prepare(
             $polaczenie,
@@ -170,18 +193,22 @@ if ($szukaj !== "") {
     $stmt = mysqli_prepare($polaczenie, $sql);
 }
 
+// Wykonanie zapytania SELECT i pobranie wyników.
 mysqli_stmt_execute($stmt);
 $wynik = mysqli_stmt_get_result($stmt);
 
+// Przepisanie rekordów do tablicy $uczniowie (łatwiejsze użycie w widoku).
 $uczniowie = [];
 while ($wiersz = mysqli_fetch_assoc($wynik)) {
     $uczniowie[] = $wiersz;
 }
+// Statystyki liczone na podstawie aktualnie pobranej listy (bez dodatkowych zapytań SQL).
 $liczbaWynikow = count($uczniowie);
 $liczbaPelnoletnich = liczbaPelnoletnich($uczniowie);
 $liczbaNiepelnoletnich = $liczbaWynikow - $liczbaPelnoletnich;
 $sredniWiek = sredniWiek($uczniowie);
 
+// Sprzątanie zasobów: wynik, prepared statement i połączenie z bazą.
 mysqli_free_result($wynik);
 mysqli_stmt_close($stmt);
 mysqli_close($polaczenie);
@@ -196,6 +223,7 @@ mysqli_close($polaczenie);
 </head>
 <body>
     <?php
+    // Komunikaty statusu przekazywane przez parametr GET po przekierowaniu.
     $status = $_GET["status"] ?? "";
     $komunikaty = [
         "dodano" => "Dodano ucznia.",
@@ -205,6 +233,7 @@ mysqli_close($polaczenie);
         "brak_zmian" => "Brak zmian.",
     ];
 
+    // Wyświetlenie komunikatu statusu i ewentualnych błędów walidacji.
     if (isset($komunikaty[$status])) {
         echo bezpiecznyTekst($komunikaty[$status]) . "<br>";
     }
@@ -220,6 +249,7 @@ mysqli_close($polaczenie);
     }
     ?>
 
+    <!-- Formularz wyszukiwania i sortowania (GET) -->
     <form method="get">
         <input type="text" name="szukaj"
                value="<?= bezpiecznyTekst($szukaj) ?>"
@@ -236,6 +266,7 @@ mysqli_close($polaczenie);
     
     <br>
 
+    <!-- Formularz dodawania nowego ucznia (POST) -->
     <form method="post" action="zadanie140.php">
         <input type="text" name="imie" placeholder="Imię" value="<?= bezpiecznyTekst($imieDodaj) ?>" required>
         <input type="text" name="nazwisko" placeholder="Nazwisko" value="<?= bezpiecznyTekst($nazwiskoDodaj) ?>" required>
@@ -243,6 +274,7 @@ mysqli_close($polaczenie);
         <button>Dodaj ucznia</button>
     </form>
 
+    <!-- Statystyki dla aktualnie wyświetlanej listy -->
     <p>Liczba wyświetlanych uczniów: <?= (int)$liczbaWynikow ?></p>
     <p>Liczba pełnoletnich: <?= (int)$liczbaPelnoletnich ?></p>
     <p>Liczba niepełnoletnich: <?= (int)$liczbaNiepelnoletnich ?></p>
@@ -251,6 +283,7 @@ mysqli_close($polaczenie);
     <?php if ($liczbaWynikow === 0): ?>
         <p>Brak wyników.</p>
     <?php else: ?>
+        <!-- Lista uczniów pobrana z bazy -->
         <p>Znaleziono uczniów: <?= (int)$liczbaWynikow ?></p>
 
         <?php foreach ($uczniowie as $uczen): ?>
@@ -272,6 +305,7 @@ mysqli_close($polaczenie);
     <?php endif; ?>
 
     <?php if ($uczenDoEdycji !== null): ?>
+        <!-- Formularz edycji wybranego ucznia (widoczny po kliknięciu "Edytuj") -->
         <form method="post" action="zadanie140.php">
             <input type="hidden" name="akcja" value="zapisz">
             <input type="hidden" name="idEdytuj" value="<?= (int)$uczenDoEdycji["id"] ?>">
