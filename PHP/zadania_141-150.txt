@@ -1,0 +1,197 @@
+ZADANIA 141–150 – PHP + MySQL
+Kontynuacja zadań 1–140. Zachowaj kopię aplikacji z zadania 140 oraz kopię bazy danych.
+Nadal korzystamy z bazy szkola. Tym razem rozbudujemy ją o drugą tabelę i powiążemy uczniów z klasami.
+Zachowaj pliki index.php, funkcje.php i baza.php oraz dotychczasowe funkcje aplikacji. Pracuj na lokalnej bazie ćwiczeniowej.
+
+============================================================
+
+ZADANIE 141 – DRUGA TABELA W BAZIE DANYCH
+
+1. Otwórz bazę szkola w phpMyAdmin.
+2. Utwórz tabelę klasy za pomocą polecenia SQL:
+   CREATE TABLE klasy (
+       id INT AUTO_INCREMENT PRIMARY KEY,
+       nazwa VARCHAR(20) NOT NULL UNIQUE
+   ) ENGINE=InnoDB;
+3. Dodaj trzy klasy:
+   INSERT INTO klasy (nazwa) VALUES ('1A'), ('2A'), ('3A');
+4. Wyświetl zawartość tabeli:
+   SELECT * FROM klasy;
+5. Sprawdź, jakie identyfikatory otrzymały klasy.
+6. Spróbuj ponownie dodać klasę 1A. Sprawdź komunikat MySQL.
+
+NOWY ELEMENT:
+UNIQUE nie pozwala zapisać dwóch identycznych nazw klas. Każda klasa posiada własny identyfikator id. Nie musimy powtarzać nazwy klasy przy każdym uczniu.
+
+============================================================
+
+ZADANIE 142 – POWIĄZANIE UCZNIA Z KLASĄ
+
+1. Sprawdź w phpMyAdmin, czy tabela uczniowie korzysta z silnika InnoDB. Jeśli nie, wykonaj:
+   ALTER TABLE uczniowie ENGINE=InnoDB;
+2. Dodaj do tabeli uczniowie nową kolumnę:
+   ALTER TABLE uczniowie ADD COLUMN klasa_id INT NULL;
+3. Sprawdź strukturę tabeli i wartości nowej kolumny.
+4. Utwórz klucz obcy:
+   ALTER TABLE uczniowie
+   ADD CONSTRAINT fk_uczniowie_klasy
+   FOREIGN KEY (klasa_id) REFERENCES klasy(id)
+   ON DELETE SET NULL;
+5. W phpMyAdmin przypisz kilku uczniom identyfikatory istniejących klas. Pozostaw przynajmniej jednego ucznia bez klasy (NULL).
+6. Spróbuj przypisać uczniowi identyfikator nieistniejącej klasy. Sprawdź, czy baza odrzuca zmianę.
+
+NOWY ELEMENT:
+FOREIGN KEY oznacza klucz obcy. Wartość klasa_id wskazuje rekord w tabeli klasy. NULL oznacza brak przypisania. ON DELETE SET NULL powoduje usunięcie przypisania, a nie ucznia, gdy jego klasa zostanie usunięta.
+
+============================================================
+
+ZADANIE 143 – PIERWSZE ZAPYTANIE JOIN
+
+1. W phpMyAdmin wykonaj:
+   SELECT uczniowie.imie, uczniowie.nazwisko, klasy.nazwa
+   FROM uczniowie
+   INNER JOIN klasy ON uczniowie.klasa_id = klasy.id;
+2. Sprawdź, czy zamiast numeru klasy widoczna jest jej nazwa.
+3. Zmień INNER JOIN na LEFT JOIN i ponownie wykonaj zapytanie.
+4. Porównaj liczbę rekordów. Zwróć uwagę na ucznia bez klasy.
+5. Wykonaj krótszą wersję zapytania:
+   SELECT u.id, u.imie, u.nazwisko, u.wiek, u.klasa_id,
+          k.nazwa AS klasa
+   FROM uczniowie AS u
+   LEFT JOIN klasy AS k ON u.klasa_id = k.id;
+6. Dodaj ORDER BY u.nazwisko ASC.
+
+NOWY ELEMENT:
+JOIN łączy dane z kilku tabel. INNER JOIN zwraca rekordy mające dopasowanie, a LEFT JOIN zachowuje również uczniów bez przypisanej klasy. AS pozwala nadać krótszą nazwę tabeli lub kolumnie wyniku.
+
+============================================================
+
+ZADANIE 144 – WYŚWIETLANIE KLASY NA LIŚCIE UCZNIÓW
+
+1. Wróć do aplikacji z zadania 140.
+2. Zastąp zapytania pobierające listę uczniów zapytaniem LEFT JOIN z zadania 143. Zachowaj wyszukiwanie i przygotowane parametry.
+3. W warunkach wyszukiwania używaj nazw kolumn z aliasem u, np. u.nazwisko LIKE ?.
+4. W tablicy dozwolonych fragmentów sortowania zmień nazwisko na u.nazwisko, a wiek na u.wiek. Zachowaj dotychczasowe klucze opcji.
+5. Nadal zapisuj wyniki zapytania do tablicy $uczniowie.
+6. Dodaj kolumnę Klasa do tabeli HTML.
+7. W pętli foreach wyświetl nazwę klasy:
+   echo bezpiecznyTekst($uczen["klasa"] ?? "Brak klasy");
+8. Sprawdź wyszukiwanie, sortowanie, statystyki i przyciski edycji oraz usuwania.
+
+CO ĆWICZYMY?
+Rozbudowujemy dane jednego rekordu bez wykonywania osobnego zapytania o klasę dla każdego ucznia.
+
+============================================================
+
+ZADANIE 145 – LISTA KLAS W FORMULARZU
+
+1. Pobierz klasy zapytaniem:
+   SELECT id, nazwa FROM klasy ORDER BY nazwa ASC;
+2. Za pomocą while i mysqli_fetch_assoc() zapisz rekordy do tablicy $klasy.
+3. W formularzu dodawania ucznia utwórz <select name="klasa_id">.
+4. Dodaj pierwszą opcję:
+   <option value="">Brak klasy</option>
+5. Za pomocą foreach wygeneruj pozostałe opcje. W value umieść id klasy jako liczbę całkowitą, a jako tekst jej nazwę zabezpieczoną przez bezpiecznyTekst().
+6. Po wysłaniu formularza pobierz $_POST["klasa_id"] ?? "".
+7. Zachowaj wybraną opcję po błędzie formularza, wykorzystując selected. Na tym etapie nie zmieniaj jeszcze zapytania INSERT.
+8. Dodaj w phpMyAdmin klasę 4A i sprawdź, czy pojawia się automatycznie w formularzu.
+
+NOWY ELEMENT:
+Lista rozwijana może być generowana bezpośrednio na podstawie rekordów z bazy. Użytkownik widzi nazwę, ale formularz przesyła identyfikator.
+
+============================================================
+
+ZADANIE 146 – WALIDACJA I ZAPIS KLASY UCZNIA
+
+1. W pliku funkcje.php utwórz funkcję poprawnaKlasa($wartosc, $klasy).
+2. Dla pustego tekstu zwróć true (brak klasy jest dozwolony).
+3. Odrzuć wartości, które nie są tekstem ani liczbą całkowitą. Następnie sprawdź wartość przez FILTER_VALIDATE_INT i odrzuć liczby mniejsze od 1.
+4. Za pomocą foreach sprawdź, czy identyfikator występuje w tablicy $klasy. Porównuj identyfikatory po zamianie na int. Zwróć true po znalezieniu klasy, a false po zakończeniu pętli bez dopasowania.
+5. Przy dodawaniu ucznia dopisz komunikat do tablicy $bledy, jeśli klasa jest niepoprawna.
+6. Dopiero po poprawnej walidacji przygotuj wartość do zapisu: dla pustego tekstu null, w pozostałych przypadkach (int)$wartosc (użyj swojej zmiennej z formularza).
+7. Zmień przygotowane zapytanie INSERT na:
+   INSERT INTO uczniowie (imie, nazwisko, wiek, klasa_id) VALUES (?, ?, ?, ?)
+8. Powiąż parametry w kolejności "ssii". Dla klasa_id zmienna może zawierać null.
+9. Zachowaj obsługę błędów SQL i przekierowanie po sukcesie.
+10. Dodaj ucznia z klasą i bez klasy. Sprawdź wyniki w phpMyAdmin.
+
+CO ĆWICZYMY?
+Sprawdzamy dane z listy rozwijanej również po stronie serwera. Klucz obcy dodatkowo chroni spójność danych w bazie.
+
+============================================================
+
+ZADANIE 147 – ZMIANA KLASY UCZNIA
+
+1. Wykorzystaj formularz edycji ucznia.
+2. Upewnij się, że zapytanie pobierające edytowanego ucznia zwraca klasa_id.
+3. Dodaj listę klas taką samą jak w formularzu dodawania.
+4. Przy pierwszym otwarciu formularza zaznacz aktualną klasę ucznia. Dla NULL zaznacz Brak klasy.
+5. Po wysłaniu formularza sprawdź klasę przez poprawnaKlasa(). Przy błędzie zachowaj przesłaną poprawną opcję.
+6. Zmień przygotowane zapytanie UPDATE:
+   UPDATE uczniowie SET imie=?, nazwisko=?, wiek=?, klasa_id=? WHERE id=?
+7. Powiąż parametry w kolejności "ssiii". Zachowaj walidację id i pozostałych pól.
+8. Przetestuj zmianę klasy, usunięcie przypisania i zapis bez zmian.
+
+CO ĆWICZYMY?
+Aktualizacja klucza obcego zmienia powiązanie ucznia z klasą, nie zmieniając samej tabeli klas.
+
+============================================================
+
+ZADANIE 148 – FILTROWANIE UCZNIÓW WEDŁUG KLASY
+
+1. W formularzu wyszukiwania GET dodaj <select name="filtr_klasy">.
+2. Wygeneruj opcje z tablicy $klasy. Pusta wartość oznacza wszystkie klasy.
+3. Pobierz filtr przez $_GET["filtr_klasy"] ?? "" i sprawdź go przez poprawnaKlasa(). Niepoprawny filtr zastąp pustym i wyświetl komunikat.
+4. Zachowaj dotychczasowe wyszukiwanie po nazwisku oraz sortowanie.
+5. Jeżeli wybrano klasę, dodaj warunek u.klasa_id = ? do zapytania LEFT JOIN.
+6. Jeżeli jednocześnie wpisano fragment nazwiska, połącz warunki przez AND. Dla dwóch parametrów (najpierw wzorzec nazwiska, potem id klasy) użyj typu "si". Dla samej klasy użyj "i", dla samego nazwiska "s".
+7. Jeżeli nie ma filtrów, nie dodawaj WHERE. ORDER BY nadal twórz wyłącznie z listy dozwolonych wartości.
+8. Zachowaj wybrane filtry w formularzu i sprawdź wszystkie cztery kombinacje wyszukiwania.
+9. Sprawdź, czy statystyki z zadania 140 dotyczą aktualnie wyświetlanych uczniów.
+
+CO ĆWICZYMY?
+Łączymy filtrowanie tekstowe i filtrowanie według relacji między tabelami.
+
+============================================================
+
+ZADANIE 149 – LICZBA UCZNIÓW W KAŻDEJ KLASIE
+
+1. W phpMyAdmin wykonaj zapytanie:
+   SELECT k.id, k.nazwa, COUNT(u.id) AS liczba
+   FROM klasy AS k
+   LEFT JOIN uczniowie AS u ON u.klasa_id = k.id
+   GROUP BY k.id, k.nazwa
+   ORDER BY k.nazwa ASC;
+2. Sprawdź, czy zapytanie zwraca po jednym wierszu dla każdej klasy.
+3. Dodaj klasę bez uczniów i sprawdź, czy jej liczba wynosi 0.
+4. Porównaj COUNT(u.id) z COUNT(*) dla pustej klasy. Następnie wróć do COUNT(u.id).
+5. W aplikacji wykonaj zapytanie i wyświetl osobną tabelę HTML: Klasa | Liczba uczniów.
+6. Nazwy klas wyświetlaj bezpiecznie, a liczby jako int.
+7. Dodaj nagłówek: Liczba uczniów w klasach – cała baza.
+8. Zmień klasę jednego ucznia i sprawdź aktualizację obu liczników.
+
+NOWY ELEMENT:
+GROUP BY grupuje rekordy według wskazanych kolumn. COUNT(u.id) nie liczy wartości NULL, dzięki czemu klasa bez uczniów ma wynik 0. Statystyki tego zadania dotyczą całej bazy, niezależnie od filtrów listy uczniów.
+
+============================================================
+
+ZADANIE 150 – PODSUMOWANIE: APLIKACJA SZKOLNA Z KLASAMI
+
+1. Wykorzystaj aplikację z zadania 149.
+2. Dodaj do formularza wyszukiwania opcję Bez klasy o wartości "bez_klasy". Rozpoznaj ją osobno, przed walidacją identyfikatora klasy.
+3. Dla tej opcji użyj warunku u.klasa_id IS NULL. Jeżeli wpisano nazwisko, połącz oba warunki przez AND i przekaż parametr tekstowy do przygotowanego zapytania.
+4. W phpMyAdmin dodaj nową klasę testową i przypisz do niej jednego ucznia przez formularz edycji.
+5. Usuń wyłącznie tę klasę testową w phpMyAdmin. Sprawdź, czy uczeń pozostał w bazie, a jego klasa_id zmieniło się na NULL.
+6. Sprawdź, czy uczeń pojawia się po wybraniu filtra Bez klasy.
+7. Przetestuj dodawanie, edycję, usuwanie uczniów, wyszukiwanie, sortowanie oraz statystyki.
+8. Sprawdź działanie aplikacji przy pustej tabeli klas na osobnej kopii bazy. Formularze powinny nadal pozwalać na zapis ucznia bez klasy.
+9. Zachowaj podział na index.php, funkcje.php i baza.php oraz przygotowane zapytania, walidację i bezpieczne wyświetlanie danych.
+10. Zapisz kopię działającej aplikacji oraz wyeksportuj bazę szkola do pliku SQL w phpMyAdmin.
+
+CO ĆWICZYMY?
+Relacja jeden-do-wielu: jedna klasa może mieć wielu uczniów, a uczeń może należeć do jednej klasy lub nie mieć przypisania. Łączymy klucze obce, JOIN, GROUP BY, formularze i dotychczasowe funkcje aplikacji.
+
+============================================================
+
+UWAGA:
+Aplikacja pozostaje lokalnym projektem dydaktycznym. Nie publikuj jej w Internecie bez uwierzytelniania, kontroli uprawnień i ochrony CSRF.
