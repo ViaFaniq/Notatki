@@ -63,3 +63,30 @@ function sredniWiek($uczniowie) {
     }
     return $suma / $licznik;
 }
+
+function poprawnaKlasa($wartosc, $klasy) {
+    // Pusta wartość oznacza brak klasy - to jest dozwolone.
+    if ($wartosc === "") {
+        return true;
+    }
+
+    // Akceptujemy tylko tekst lub liczbę całkowitą.
+    if (!is_string($wartosc) && !is_int($wartosc)) {
+        return false;
+    }
+
+    // Sprawdzamy, czy wartość jest poprawną liczbą całkowitą >= 1.
+    $id = filter_var($wartosc, FILTER_VALIDATE_INT);
+    if ($id === false || $id < 1) {
+        return false;
+    }
+
+    // Sprawdzamy, czy takie ID klasy istnieje na liście pobranej z bazy.
+    foreach ($klasy as $klasa) {
+        if ((int)$klasa["id"] === (int)$id) {
+            return true;
+        }
+    }
+
+    return false;
+}
